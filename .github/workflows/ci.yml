@@ -1,0 +1,28 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run all test files
+        run: |
+          set -e
+          found=0
+          for f in test_*.py; do
+            [ -f "$f" ] || continue
+            found=1
+            echo "=== $f ==="
+            python "$f"
+          done
+          if [ "$found" -eq 0 ]; then
+            echo "No test_*.py found"
+            exit 1
+          fi
