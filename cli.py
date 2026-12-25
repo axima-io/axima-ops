@@ -111,6 +111,20 @@ def _cmd_prop(args):
     return 0 if ce is None else 1
 
 
+def _cmd_egress_check(args):
+    extra = list(args.extra)
+    p = argparse.ArgumentParser(prog="ops-egress-check")
+    p.add_argument("--url", required=True)
+    p.add_argument("--method", default="GET")
+    p.add_argument("--body", default="")
+    p.add_argument("--policy")
+    a = p.parse_args(extra)
+    from egress import Policy, check_outbound
+    d = check_outbound(a.method, a.url, None, a.body, Policy.load(a.policy))
+    print(json.dumps(d.to_dict(), ensure_ascii=False, indent=2))
+    return 0 if d.allowed else 1
+
+
 def register(cli):
     C = __import__("cli").Command
     cli.register(C("ops-config-check", "Validate a real config file", _cmd_config, "axima-ops"))
@@ -118,10 +132,12 @@ def register(cli):
     cli.register(C("ops-retry", "Run a command with backoff", _cmd_retry, "axima-ops"))
     cli.register(C("ops-sync", "Incremental directory sync", _cmd_sync, "axima-ops"))
     cli.register(C("ops-prop", "Property-check a callable", _cmd_prop, "axima-ops"))
+    cli.register(C("ops-egress-check", "Dry-run an outbound request through the egress guard", _cmd_egress_check, "axima-ops"))
 
 
 CMDS = {"ops-config-check": _cmd_config, "ops-rotate": _cmd_rotate,
-        "ops-retry": _cmd_retry, "ops-sync": _cmd_sync, "ops-prop": _cmd_prop}
+        "ops-retry": _cmd_retry, "ops-sync": _cmd_sync, "ops-prop": _cmd_prop,
+        "ops-egress-check": _cmd_egress_check}
 
 
 def main(argv=None):

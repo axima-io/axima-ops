@@ -28,7 +28,7 @@ def test_cli_plugin():
     host = _load("_axima_plugin_cli", os.path.join(base, "cli.py"))
     cli = FakeCLI()
     host.register(cli)
-    assert len(cli.cmds) == 5
+    assert len(cli.cmds) == 6
 
 
 def test_mcp_plugin():
@@ -43,7 +43,7 @@ def test_mcp_plugin():
     plugin = _load("_axima_mcp_plugin", os.path.join(base, "mcp_tool.py"))
     srv = FakeServer()
     plugin.register(srv)
-    assert len(srv.tools) == 5
+    assert len(srv.tools) == 6
     for t in srv.tools.values():
         assert isinstance(t.handler({}), dict)
 

@@ -37,6 +37,15 @@ def _prop_demo(args):
     return {"property": "add_commutativity", "holds": ce is None}
 
 
+def _egress_check(args):
+    from egress import Policy, check_outbound
+    url = args.get("url")
+    if not url:
+        return {"error": "url required"}
+    pol = Policy.from_dict(args.get("policy") or {})
+    return check_outbound(args.get("method", "GET"), url, None, args.get("body", ""), pol).to_dict()
+
+
 def register(server):
     server.register(Tool("ops_config_check", "Validate config against rules",
         {"type": "object", "properties": {"config": {"type": "object"}, "rules": {"type": "array"}}}, _config_check))
@@ -48,3 +57,7 @@ def register(server):
         {"type": "object", "properties": {"src": {"type": "string"}, "dst": {"type": "string"}}}, _sync_plan))
     server.register(Tool("ops_prop_demo", "Check integer addition commutativity",
         {"type": "object", "properties": {}}, _prop_demo))
+    server.register(Tool("ops_egress_check", "Dry-run an outbound request through the egress guard",
+        {"type": "object", "properties": {"url": {"type": "string"}, "method": {"type": "string"},
+                                          "body": {"type": "string"}, "policy": {"type": "object"}}},
+        _egress_check))
